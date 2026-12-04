@@ -39,7 +39,7 @@ Use these as MVP HTML tokens, not as claims about the production design-token AP
 ## Density
 
 - Default to compact but readable business density.
-- Use 24px card padding on desktop and 16px on compact/mobile layouts.
+- NORM reference default: 24px desktop, 16px compact/mobile. Object Card supports independent padding 16/24; choose by content and collection, not automatically by theme or radius.
 - Choose the service variant: Event uses 8px between cards; Risk uses 16px. Do not apply one gap to every registry. Compact layouts may adapt the gap with explicit rationale.
 - Keep card metadata in aligned groups so a registry can be scanned vertically.
 - Hide or collapse secondary fields on small screens instead of shrinking everything.
@@ -60,3 +60,7 @@ The bottom action dock is a signature NORM pattern. Use it when a primary action
 For NORM stage 03, read product-system/04_ui/foundation/composition-index.json (path relative to provider context root) and the selected contract. Exact comparable geometry/color roles come from foundation/visual-dna.md and source-policy.md; approximate MVP numbers above remain fallback only. Event export uses 8px card gap; Risk uses 16px. A status row above title is valid; a compulsory status-leading column is not.
 
 В action dock текстовые кнопки занимают всю свободную внутреннюю ширину и делят её поровну (`flex: 1; min-width: 0`). Компактная иконочная AI-кнопка не растягивается.
+
+## Compact nested collection
+
+Gap4 applies only to compact nested Object Cards inside an object. Inner corners small, four outer group corners large; candidates 4/8 and 16/24 are not verified tokens. Keep external registry gaps. See ../patterns/entity-card.md.

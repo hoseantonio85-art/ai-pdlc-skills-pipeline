@@ -196,6 +196,39 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--brand-hover);
 .search-row input:focus{border-color:var(--brand-hover);
   box-shadow:0 0 0 1px var(--brand-hover)}
 
+
+/* Scoped Object Card composition; legacy Event/AI entity-card unchanged. */
+.object-card{display:flex;flex-direction:column;align-items:stretch;gap:12px;width:100%;min-width:0;position:relative;text-align:left;color:inherit;font:inherit;background:white;border:0;border-radius:var(--r-card);padding:24px;box-shadow:inset 0 0 0 1px var(--border);cursor:pointer}
+.object-card.oc-pad16{padding:16px}
+.object-card:hover{box-shadow:0 0 1px rgba(36,41,46,.32),0 4px 8px rgba(36,41,46,.12)}
+.object-card:focus-visible,.object-card:has(.oc-open:focus-visible){outline:2px solid var(--brand-hover);outline-offset:2px}
+.oc-body{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-items:stretch;min-width:0}
+.oc-body.oc-split{grid-template-columns:minmax(0,3fr) minmax(0,2fr)}
+.oc-primary,.oc-secondary{display:flex;flex-direction:column;gap:12px;min-width:0}
+.oc-secondary.oc-bottom{justify-content:flex-end}
+.oc-header,.oc-identity,.oc-header-extra{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-width:0}
+.oc-header:not(.oc-tags-right) .oc-header-extra{flex-direction:row;align-items:center;justify-content:space-between;width:100%;flex-wrap:wrap}
+.oc-header.oc-tags-right{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px}
+.oc-tags-right .oc-header-extra{align-items:flex-end;max-width:100%}
+.oc-tags{display:flex;gap:4px;flex-wrap:wrap}
+.oc-metadata,.oc-description,.oc-metric small{font-size:12px;line-height:16px;color:#586069;overflow-wrap:anywhere}
+.oc-identity .entity-title{overflow-wrap:anywhere}
+.oc-metrics{display:flex;flex-wrap:wrap;gap:8px;min-width:0}
+.oc-metric{display:flex;flex-direction:column;gap:4px;flex:1 1 92px;min-width:0;overflow-wrap:anywhere}
+.oc-metric.oc-filled,.oc-detail-row{background:var(--soft);border-radius:8px;padding:8px}
+.oc-metric.oc-inline{flex-direction:row;align-items:center;justify-content:space-between}
+.oc-metric input{max-width:100%;min-width:0;font:inherit;padding:4px 8px;border:1px solid var(--border);border-radius:8px}
+.oc-additional{display:flex;flex-direction:column;gap:4px;min-width:0}
+.oc-additional[hidden]{display:none}
+.oc-expander,.oc-local-action{align-self:flex-start;border:0;border-radius:8px;background:var(--soft);font:inherit;padding:6px 10px;cursor:pointer}
+.oc-open{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;top:0;left:0;padding:0;border:0}
+.oc-open:focus-visible{clip-path:none;width:auto;height:auto;z-index:2;top:4px;left:4px;padding:6px 10px;background:white}
+.compact-card-group{display:flex;flex-direction:column;gap:4px;--oc-inner-radius:4px;--oc-outer-radius:var(--r-card)}
+.compact-card-group>.object-card{border-radius:var(--oc-inner-radius)}
+.compact-card-group>.object-card:first-child{border-top-left-radius:var(--oc-outer-radius);border-top-right-radius:var(--oc-outer-radius)}
+.compact-card-group>.object-card:last-child{border-bottom-left-radius:var(--oc-outer-radius);border-bottom-right-radius:var(--oc-outer-radius)}
+@media(max-width:700px){.oc-body.oc-split{grid-template-columns:minmax(0,1fr)}.oc-header.oc-tags-right{grid-template-columns:minmax(0,1fr)}.oc-tags-right .oc-header-extra{align-items:flex-start}}
+
 .registry{gap:var(--norm-list-gap)}
 .entity-card{width:100%;
   display:grid;

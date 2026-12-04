@@ -46,19 +46,27 @@
       ],
       "components": [
         "Norm.card",
-        ".entity-card"
+        ".entity-card",
+        "Norm.objectCard",
+        "Norm.bindObjectCards",
+        ".object-card"
       ],
       "variants": [
         "event-two-zone",
         "measure-two-zone",
-        "risk-metrics"
+        "risk-metrics",
+        "primary-only",
+        "primary-secondary",
+        "primary-additional",
+        "primary-secondary-additional"
       ],
       "references": [
         "event-list",
         "measure-list",
-        "risks-list"
+        "risks-list",
+        "object-card-composition"
       ],
-      "implementation_scope": "event/AI only; measure/risk require adaptation"
+      "implementation_scope": "Norm.card: unchanged Event/AI fixture; Norm.objectCard: generic HTML helper; other profiles need adaptation; ORM product context not packaged"
     },
     {
       "id": "object-surfaces",

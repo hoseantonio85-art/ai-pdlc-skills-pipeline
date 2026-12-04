@@ -5,6 +5,40 @@ window.Norm = (() => {
  const icon=(name)=>`<svg class="norm-icon" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${paths[name]||paths.people}</svg>`;
  const brand=(variant='brand')=>variant==='ai' ? '<span class="brand-mark brand-mark-ai" aria-hidden="true">✦</span>' : '<span class="brand-mark brand-mark-symbol" aria-hidden="true">◆</span>';
  const card=(d)=>`<button class="entity-card" data-id="${esc(d.id)}"><span class="entity-main"><span class="entity-top"><span class="status status-${esc(d.color)}">${esc(d.statusLabel)}</span><span class="date-tag">${icon('calendar')}${esc(d.dateLabel)}</span><span class="quiet">${esc(d.elapsed||'')}</span></span><strong class="entity-title">${esc(d.title)}</strong><span class="entity-metrics">${d.metrics.map(m=>`<span class="metric"><small>${esc(m[0])}</small><strong>${esc(m[1])}</strong></span>`).join('')}</span></span><span class="entity-meta"><span class="meta-heading"><span>${esc(d.id)}</span><span>Автор: ${esc(d.owner)}</span></span><span class="entity-description">${esc(d.description)}</span><span class="entity-owner">${icon('people')}${esc(d.org)}</span></span></button>`;
+
+ /* Generic Object Card, HTML prototype only. */
+ function objectCard(d){
+ const e=esc,has=v=>v!=null&&String(v).trim()!=="";
+ const meta=a=>Array.isArray(a)&&a.some(has)?'<span class="oc-metadata">'+a.filter(has).map(e).join(' · ')+'</span>':'';
+ const tags=(d.tags||[]).filter(has);
+ const tagGroup=tags.length?'<span class="oc-tags">'+tags.map(t=>'<span class="status status-gray">'+e(t)+'</span>').join('')+'</span>':'';
+ const headMeta=has(d.headerMeta)?'<span class="oc-metadata">'+e(d.headerMeta)+'</span>':'';
+ const identity='<span class="oc-identity"><strong class="entity-title">'+e(d.title)+'</strong>'+meta(d.metadata)+'</span>';
+ const right=d.tagPlacement==="right"||(d.tagPlacement!=="top"&&d.theme==="orm");
+ const extras=tagGroup||headMeta?'<span class="oc-header-extra">'+tagGroup+headMeta+'</span>':'';
+ const header='<span class="oc-header'+(right&&extras?' oc-tags-right':'')+'">'+(right?identity+extras:extras+identity)+'</span>';
+ const metrics=a=>Array.isArray(a)&&a.length?'<span class="oc-metrics">'+a.map(m=>'<span class="oc-metric'+(m.filled?' oc-filled':'')+(m.inline?' oc-inline':'')+'"><small>'+e(m.label)+'</small>'+(m.editable?'<input type="text" aria-label="'+e(m.label)+'" value="'+e(m.value)+'">':'<strong>'+e(m.value??'—')+'</strong>')+'</span>').join('')+'</span>':'';
+ const desc=v=>has(v)?'<span class="oc-description">'+e(v)+'</span>':'';
+ const secondary=d.secondary?meta(d.secondary.metadata)+metrics(d.secondary.metrics)+desc(d.secondary.description):'';
+ const a=d.additional||{},items=(a.items||[]).filter(has);
+ const add=items.length?'<span class="oc-additional"'+(a.expandable&&!a.expanded?' hidden':'')+'>'+items.map(v=>'<span class="oc-detail-row">'+e(v)+'</span>').join('')+'</span>':'';
+ const exp=items.length&&a.expandable?'<button type="button" class="oc-expander" data-oc-expand aria-expanded="'+Boolean(a.expanded)+'">'+e(a.label||'Details')+'</button>':'';
+ const action=has(d.action)?'<button type="button" class="oc-local-action" data-oc-action>'+e(d.action)+'</button>':'';
+ const independent=Boolean(exp||action||[...(d.metrics||[]),...(d.secondary?.metrics||[])].some(m=>m.editable));
+ const attrs=' class="object-card'+(Number(d.padding)===16?' oc-pad16':'')+'" data-object-card data-object-id="'+e(d.id)+'"';
+ const body='<span class="oc-body'+(secondary?' oc-split':'')+'"><span class="oc-primary">'+header+metrics(d.metrics)+desc(d.description)+exp+action+'</span>'+(secondary?'<span class="oc-secondary'+(d.secondary.align==="bottom"?' oc-bottom':'')+'">'+secondary+'</span>':'')+'</span>'+add;
+ return independent?'<article'+attrs+'><button type="button" class="oc-open" data-oc-open aria-label="'+e(d.title)+'">'+e(d.title)+'</button>'+body+'</article>':'<button type="button"'+attrs+' data-oc-open>'+body+'</button>';
+}
+ function bindObjectCards(root,callbacks={}){
+ const handler=e=>{
+ const card=e.target.closest('[data-object-card]');if(!card||!root.contains(card))return;
+ const exp=e.target.closest('[data-oc-expand]');if(exp){const content=card.querySelector('.oc-additional');if(content){content.hidden=!content.hidden;exp.setAttribute('aria-expanded',String(!content.hidden));}return;}
+ const action=e.target.closest('[data-oc-action]');if(action){callbacks.onAction?.(card.dataset.objectId,action);return;}
+ const open=e.target.closest('[data-oc-open]');if(open&&card.contains(open)){callbacks.onOpen?.(card.dataset.objectId,open);return;}
+ if(e.target.closest('button,a,input,select,textarea,label,[contenteditable],[role="button"],[role="link"]')||window.getSelection?.()?.toString())return;
+ callbacks.onOpen?.(card.dataset.objectId,card.querySelector('[data-oc-open]'));
+ };root.addEventListener('click',handler);return()=>root.removeEventListener('click',handler);
+}
  const query=(items,state)=>items.filter(d=>(state.scope!=='mine'||d.mine)&&(!state.quick.length||state.quick.includes(d.status))&&(!state.applied.status||d.status===state.applied.status)&&(!state.applied.from||d.date>=state.applied.from)&&(!state.applied.to||d.date<=state.applied.to)&&`${d.title} ${d.id} ${d.description} ${d.owner}`.toLocaleLowerCase('ru').includes(state.search.toLocaleLowerCase('ru')));
  const stack=[];let root,oldOverflow,background=[],sequence=0;
  const focusables=e=>[...e.querySelectorAll('button,a[href],input,select,textarea,[tabindex]')].filter(x=>!x.disabled&&x.tabIndex>=0&&!x.closest('[inert]')&&x.getClientRects().length);
@@ -62,5 +96,5 @@ window.Norm = (() => {
   }
  });
  document.addEventListener('focusin',e=>{const top=stack.at(-1);if(top&&!top.el.contains(e.target))focusFirst(top.el);});
- return {esc,icon,brand,card,query,open,drawer,close,get stack(){return stack.map(({el,type})=>({el,type}));}};
+ return {esc,icon,brand,card,objectCard,bindObjectCards,query,open,drawer,close,get stack(){return stack.map(({el,type})=>({el,type}));}};
 })();

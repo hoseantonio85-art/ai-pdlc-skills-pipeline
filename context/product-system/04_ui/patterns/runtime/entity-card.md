@@ -7,12 +7,14 @@
 ## Shared shell
 
 ```txt
-EntityCard
-├─ status/meta row
-├─ title / identity
-├─ key metrics / attributes
-├─ optional divider
-└─ secondary description / ownership / related info
+Object Card (Vertical, padding 16/24)
+├─ Body (Horizontal)
+│  ├─ Primary (required, Fill)
+│  │  ├─ Header (Title, optional Tag Group / Metadata)
+│  │  └─ optional metrics, description, details, actions
+│  └─ Secondary (optional, independent column)
+│     └─ context / metrics / mixed
+└─ Additional Content (optional, full width)
 ```
 
 ## Geometry
@@ -46,3 +48,7 @@ For NORM stage 03, read product-system/04_ui/foundation/composition-index.json (
 ## Открытие и независимые действия (7.0.2)
 
 Карточка самостоятельного объекта в реестре целиком кликабельна и открывает объект. Отдельная кнопка «Открыть», «Подробнее» или «Посмотреть» не нужна. Внутри допустимы только независимые действия с прямым результатом (например, повторить запуск, согласовать, скачать). Их активация не должна одновременно открывать карточку. Без внутренних действий использовать одну семантическую кнопку/ссылку карточки; при независимых действиях — article с отдельными sibling controls, доступным входом в объект с клавиатуры и обработкой клика свободной области. Не вкладывать кнопку в кнопку; не перехватывать взаимодействие с action controls и выделение текста.
+
+## Composition update v0.2.1
+
+See [entity-card](../entity-card.md). NORM tags top-left, ORM tags right inside Header; defaults not rigid. Primary fills width without Secondary. No mandatory Footer. Additional spans both columns. Independent padding 16/24; identification requires no artificial metrics/attention reason. Compact nested group gap4, radius candidates 4/8 and 16/24; external gaps unchanged. Norm.card(d) remains legacy Event/AI fixture; Norm.objectCard(d) and Norm.bindObjectCards(root, callbacks) are additional prototype helpers, not production API.

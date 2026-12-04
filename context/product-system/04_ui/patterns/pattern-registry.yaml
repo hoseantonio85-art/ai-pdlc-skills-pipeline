@@ -120,7 +120,7 @@ patterns:
   maturity: reference-backed
   category: content
   path: entity-card.md
-  version: 0.2.0
+  version: 0.2.1
   implementation:
     type: guidance
     reusable_component: false
@@ -129,7 +129,9 @@ patterns:
   - information hierarchy inside one card
   - relationship between identity, signal, metrics and attention reason
   - card-level open intent and interaction boundary
-  - NORM identity-first visual placement with non-leading status default
+  - Primary required; Secondary and Additional optional; Header inside Primary
+  - NORM tags top-left / ORM tags right as theme defaults
+  - independent padding 16/24; compact nested collection
   delegated_patterns:
   - status-indicator
   - metric-display

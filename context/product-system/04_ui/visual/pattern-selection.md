@@ -12,15 +12,15 @@ See `composition-adaptation.md`.
 
 Use for the primary collection of risks, measures, incidents and similar objects. Do not use a classic table as the main surface.
 
-A row-card should expose:
+A decision-oriented row-card should expose (see ../patterns/entity-card.md):
 
 - status or attention signal;
 - object title and short meaning;
-- two to four decision-relevant attributes;
+- typically one to three decision-relevant attributes or meaningful decision context; more if justified;
 - consequence, amount, owner or source when relevant;
 - available action or clear click affordance.
 
-Column-like alignment is allowed. The result must still behave as a meaningful card, not a raw database row. A compact table is allowed locally for field-change history or direct comparison of homogeneous values.
+Identification cards can contain Title and useful metadata/status only. NORM defaults to tags top-left, ORM tags right inside Header. Column-like alignment is allowed. The result must still behave as a meaningful card, not a raw database row. A compact table is allowed locally for field-change history or direct comparison of homogeneous values.
 
 ## Dashboard / situational overview
 
