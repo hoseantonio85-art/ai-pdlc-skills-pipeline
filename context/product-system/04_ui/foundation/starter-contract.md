@@ -31,3 +31,7 @@ Norm.card реализует Event/AI slots. Measure, Risk, knowledge и campaig
 В переносимом image-free стартере `Norm.brand()` рисует декоративный CSS-символ. Оригинальные SVG не распространяются. При необходимости фирменные знаки подключают как отдельные разрешённые assets на рабочем компьютере.
 
 В action dock текстовые кнопки растягиваются на всю свободную ширину внутренней области (`flex: 1; min-width: 0`); несколько кнопок делят её поровну. Иконочная AI-кнопка сохраняет 40×40px и не растягивается. Сохранять padding и gap; не оставлять пустую левую область, как у выравнивания коротких кнопок вправо.
+
+## Object Card — дополнительный helper v0.2.1
+
+Norm.card(d) и Event/AI fixtures сохраняются. Norm.objectCard(d) — нейтральная HTML composition: id, title, optional tags/metadata/headerMeta/metrics/description/secondary/additional, padding16/24, theme norm/orm. Norm.bindObjectCards(root,{onOpen,onAction}) подключает события и возвращает cleanup. Expander/input не открывают объект; внешний callback отвечает за navigation. См. ../references/html/object-card/index.html. Compact group CSS для вертикального списка, radii только кандидаты. Не production API; обе копии starter обязаны совпадать.

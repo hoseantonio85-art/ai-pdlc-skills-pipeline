@@ -38,3 +38,7 @@ Drawer: исходная большая спецификация сохране�
 ## Важные ограничения
 
 Это статически проверяемый комплект; проверка действительного чтения агентом и production frontend build производится в GigaCode на рабочем компьютере. Для открытой публикации содержательного контекста организации требуется локальное согласование ИБ/прав, если это предусмотрено политиками.
+
+## Context patch: Object Card (v8.0, 2026-12-04)
+
+Общая архитектура, defaults NORM/ORM и компактная вложенная группа: [паттерн](context/product-system/04_ui/patterns/entity-card.md), [нейтральный HTML-эталон](context/product-system/04_ui/references/html/object-card/index.html). Existing Event/AI Starter preserved; generic helper added. Схема manifest, stage API и выбор norm по умолчанию не меняются. ORM — предусмотренный, но пока не поставляемый отдельный context package.

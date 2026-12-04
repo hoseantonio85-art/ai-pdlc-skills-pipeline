@@ -5,6 +5,19 @@ lifecycle_semantics:
   supplied_design: Task-supplied design evidence; production release currentness unverified.
   target: Accepted target composition; not a claim of production rollout.
 references:
+  object-card-composition:
+    source: packaged_html_reference
+    path: html/object-card/index.html
+    aspects:
+      entity-card-composition:
+        authority: preferred
+        lifecycle: target
+      theme-tag-placement:
+        authority: preferred
+        lifecycle: target
+      compact-nested-card-group:
+        authority: reference_only
+        lifecycle: target
   event-list:
     source: external_reference_not_bundled
     aspects:

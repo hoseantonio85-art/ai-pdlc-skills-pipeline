@@ -25,3 +25,7 @@ HTML scenes являются visual/composition evidence. Их не нужно �
 ## Aspect-level owner references
 
 `../reference-registry.yaml` normalizes additional owner-provided Pixso/HTML evidence by aspect (filter toolbar, collection variability, forms, current vs target Object View). Raw exports are not required at runtime and are never whole-screen templates.
+
+## `object-card/`
+
+Обезличенный интерактивный эталон v0.2.1: Primary / Secondary / Additional, NORM/ORM tag placement, padding16/24, независимый expander и компактная вложенная группа. Использует starter/norm-components.*; только composition evidence, не production API, не полноценный ORM package. [Открыть](object-card/index.html).
