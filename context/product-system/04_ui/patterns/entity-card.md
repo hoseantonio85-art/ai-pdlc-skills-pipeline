@@ -4,7 +4,7 @@ title: Анатомия карточки сущности
 status: draft
 maturity: reference-backed
 category: content
-version: 0.2.0
+version: 0.2.1
 
 implementation:
   type: guidance
@@ -16,6 +16,8 @@ owners:
 
 normative_scope:
   - entity-card semantic anatomy
+  - Primary / Secondary / Additional composition
+  - theme defaults and compact nested collection
   - information hierarchy inside one card
   - relationship between identity, signal, metrics and attention reason
   - card-level open intent and interaction boundary
@@ -28,14 +30,51 @@ delegated_patterns:
   - selectable-list-item
   - list-virtualization
 
-last_reviewed: 2026-08-07
+last_reviewed: 2026-12-04
 ---
 
 # Анатомия карточки сущности
 
+## Актуальный нормативный слой — Object Card v0.2.1 (2026-12-04)
+
+Согласована общая архитектура; остальные UX/UI уточнения и техническая реализация остаются draft. При конфликте этот слой выше исторического decision-oriented контракта ниже. Не является подтверждением production API.
+
+```text
+Object Card (Vertical, padding 16/24)
+├─ Body (Horizontal)
+│  ├─ Primary (required, Vertical, Fill)
+│  │  ├─ Header (Title, Tag Group, Metadata, Header Meta/Actions)
+│  │  └─ Content (Metrics Group, Description, Details, Local Actions)
+│  └─ Secondary (optional, independent Vertical)
+│     └─ Content (Context / Metrics / Mixed)
+└─ Additional Content (optional, full width)
+```
+
+- Title обязателен. Header целиком внутри Primary. Tags Right — часть Header, не Secondary. Secondary справа от всего Primary; при скрытии Primary заполняет ширину без пустого gap. Single/Split — производные композиции, не обязательные variants. Context/Metrics/Mixed — примеры наполнения, не типы карточки.
+- Additional Content нужен, когда содержимое должно занимать ширину обеих колонок (например, раскрытый список связанных объектов). В одноколоночной карточке по умолчанию нижнее содержимое внутри Primary; Additional допустим для стабильной структуры при переключении состояний. Обязательного Footer нет. Нижние действия/метаданные принадлежат своей области.
+- Identification: Title и необходимые метаданные/статус. Не требовать искусственных метрик, причины внимания или видимого ID. Decision-oriented: сохранить значимые сигнал, показатели (обычно 1–3, больше при обосновании) или meaningful decision context и конкретную причину внимания, когда требуется приоритизация. Не придумывать данные. Ноль не равен отсутствию значения.
+- Padding 16/24 — независимое свойство, не привязано автоматически к теме, радиусу или числу блоков. Точные радиусы, typography, внутренние gap и ширина колонок берутся из действующих токенов/контрактов, не из учебного демо.
+- NORM: Tag placement Top, группа преимущественно сверху слева. ORM: Tag placement Right, название слева, группа преимущественно справа. Исключения допустимы с обоснованием. Общее устройство одинаковое; отдельный ORM product context пока не поставляется.
+- Переиспользовать Metadata, Description, Tag Group, Details, Actions и Metrics Group во всех областях. Metric = Label + Value, Plain/Filled, Stacked/Inline, опционально динамика, прогресс, вторичное значение или поле ввода. Цвет динамики определяется смыслом, не знаком. Форматирование, validation и business logic делегированы.
+- Вся поверхность самостоятельного объекта открывает объект. Expander, input и локальные действия независимы, не открывают карточку. Не вкладывать интерактивные элементы в button/link; доступный keyboard open, focus и сохранение контекста обязательны.
+- Не превращать Object Card в общий контейнер для форм, KPI, комментариев или navigation links. Внутренние карточки NORM, не изученные отдельно, не стандартизировать автоматически.
+- Compact Card Group: небольшой вложенный список/регулярная сетка внутри объекта, gap 4 px, малые углы внутри, большие на четырёх внешних углах группы. Кандидаты радиусов 4/8 и 16/24, точное сочетание не утверждено. Коллекция управляет углами, карточки остаются независимыми; один элемент имеет четыре внешних угла. Неполные сетки — открытый вопрос; вертикальный список допустимый fallback. Не применять gap 4 к внешнему реестру автоматически. См. collection-presentation.md.
+
+### Предлагаемый дизайн-контракт (не проверенный API)
+
+Padding = Variant 16/24; Show Secondary и Show Additional = Boolean; Secondary Content и Additional Content = Instance swap при поддержке редактора. Header Tag placement = Top/Right — вложенное свойство. Не перемножать варианты контента и поверхности. Возможность такого Auto Layout и Instance Swap в конкретном редакторе проверяется отдельно.
+
+### Применение
+
+Назначение и тема → Primary с Header → только необходимая Secondary → Additional только при необходимости полной ширины → проверка взаимодействий/доступности. Существующие композиции — strong defaults и references, не закрытый набор допустимых вариантов. Нейтральный HTML-эталон: [Object Card](../references/html/object-card/index.html); не считать production token/API или полным ORM-контекстом.
+
+## Сохранённый decision-oriented контракт
+
+Ниже — исторические требования к decision-oriented сценарию и evidence. Обязательность полей, placement и геометрия трактуются по актуальному слою выше. Для identification не переносить требования к приоритизации.
+
 ## Назначение
 
-Decision-oriented представление одной сущности внутри списка. Карточка помогает быстро идентифицировать объект, увидеть главный сигнал, оценить 1–3 решающих показателя, понять причину внимания и перейти к следующему действию. Паттерн задаёт смысловую anatomy, но не доменную схему полей, status-control API, поверхность полного объекта или list virtualization.
+Представление одной сущности внутри списка: identification или decision-oriented. Карточка помогает быстро идентифицировать объект, увидеть главный сигнал, оценить 1–3 решающих показателя, понять причину внимания и перейти к следующему действию. Паттерн задаёт смысловую anatomy, но не доменную схему полей, status-control API, поверхность полного объекта или list virtualization.
 
 ## Пользовательская задача
 
@@ -62,7 +101,7 @@ Decision-oriented представление одной сущности вну�
 
 ## Use when
 
-- список помогает принимать решение, а не только просматривать реестр;
+- список помогает идентифицировать объект или принимать решение;
 - сущности имеют различимые состояние, приоритет или причину внимания;
 - пользователю достаточно компактного preview перед полным просмотром;
 - несколько типов данных нужно связать в одну понятную единицу списка.
@@ -72,7 +111,7 @@ Decision-oriented представление одной сущности вну�
 - основной сценарий требует точного сравнения многих однородных колонок;
 - элемент является простым navigation link без сигнала и decision context;
 - нужен полный просмотр или редактирование объекта;
-- информация не позволяет сформировать осмысленный signal/priority и карточка становится декоративной оболочкой строки.
+- карточка не помогает идентификации или решению и является декоративной оболочкой строки.
 
 ## Anatomy
 
@@ -88,11 +127,11 @@ Decision-oriented представление одной сущности вну�
 | Slot | Назначение | Обязательность | Допустимое содержимое | Constraints | При отсутствии | Delegated pattern |
 |---|---|---|---|---|---|---|
 | `entity-name` | Быстро идентифицировать объект | required | короткое название или главный описательный label | визуально первичен; не заменяется статусом | паттерн неприменим | — |
-| `entity-id` | Отличить похожие объекты и дать стабильную ссылку | required | business/user-facing identifier | не локализованный label и не внутренний случайный key | паттерн неприменим | — |
-| `primary-signal` | Показать главное состояние/приоритет | required | status, level, risk, change или problem state | один главный сигнал; доступен не только через цвет | паттерн теряет decision role | `status-indicator` |
+| `entity-id` | Отличить похожие объекты и дать стабильную ссылку | conditional | business/user-facing identifier | не локализованный label и не внутренний случайный key | паттерн неприменим | — |
+| `primary-signal` | Показать главное состояние/приоритет | conditional | status, level, risk, change или problem state | один главный сигнал; доступен не только через цвет | паттерн теряет decision role | `status-indicator` |
 | `secondary-signals` | Добавить редкие уточняющие признаки | optional | new/overdue/source-type markers | не конкурируют с primary signal и не превращаются в tag cloud | регион не занимает место | `status-indicator` |
-| `decision-metrics` | Поддержать сравнение и выбор | required | 1–3 подписанных значения | только показатели, влияющие на решение; форматирование делегировано | нужен обоснованный content fallback либо паттерн неприменим | `metric-display` |
-| `attention-reason` | Объяснить, почему объект стоит открыть | required | короткая причина, изменение или проблема | конкретна для текущего состояния; не повторяет status без объяснения | implementation не соответствует approved card anatomy | — |
+| `decision-metrics` | Поддержать сравнение и выбор | conditional | обычно 1–3 подписанных значения | только показатели, влияющие на решение; форматирование делегировано | meaningful context для decision-oriented; скрыть для identification | `metric-display` |
+| `attention-reason` | Объяснить, почему объект стоит открыть | conditional | короткая причина, изменение или проблема | конкретна для текущего состояния; не повторяет status без объяснения | скрыть для identification; не терять смысл decision-oriented сценария | — |
 | `supporting-context` | Дать минимум полезных вторичных данных | optional | owner, source, relevant date, короткое описание | удаляется раньше обязательных slots; не полный meta registry | layout уплотняется | domain view/formatter |
 | `open-intent` | Открыть полное представление объекта | recommended | один card-level interaction intent | surface type не задаётся; вложенные controls не создают nested interactive elements | карточка должна явно объяснить иной следующий шаг | `entity-details-surface` |
 | `item-actions` | Выполнить применимые действия элемента | optional | редкие secondary item intents | отделены от open intent; permissions/state учитываются | карточка целиком служит preview/open | `item-actions` |
@@ -105,7 +144,7 @@ Decision-oriented представление одной сущности вну�
 
 - `entity-name` / identity остаётся главным левым визуальным anchor карточки.
 - `primary-signal` не становится автоматически постоянной leading-колонкой перед identity.
-- Preferred варианты: signal справа/рядом в верхней смысловой зоне либо в отдельной quiet status/meta area; точная сетка адаптируется под домен.
+- NORM default: Tag Group сверху слева внутри Header. ORM default: Tag Group справа от Title. Исключения обосновывать; не вводить постоянную leading-колонку.
 - Current product references с leading status могут использоваться как evidence конкретного экрана, но не являются универсальной target-композицией.
 
 ## Behavior
@@ -159,7 +198,7 @@ Variants описывают composition emphasis, а не отдельные п�
 - Metrics переходят в последовательный layout и остаются подписанными.
 - Signal и identifier не обрезаются так, чтобы терять различимость; длинное name допускает контролируемый wrap/truncation с доступом к полному значению по UX solution.
 - Attention reason остаётся доступной, а не скрывается как desktop-only detail.
-- Конкретные breakpoints, padding, columns и fixed heights не принадлежат паттерну.
+- Поддерживать независимый padding 16/24; breakpoints и ширина колонок контекстны, высота зависит от содержимого.
 
 ## Accessibility
 
@@ -201,7 +240,7 @@ Product `FieldView`, format helpers and raw `<button>` implementations are not v
 ## Design tokens
 
 - Использовать реальные UI Kit/theme tokens для surface, border, text, status emphasis, spacing, radius, shadow и focus.
-- Не переносить 16/24 px padding, fixed metric widths, raw hex/rgba hover colors или exact shadows.
+- Padding 16/24 поддерживается; не копировать fixed metric widths, raw hex/rgba hover colors или exact shadows.
 - Status colors принадлежат semantic token contract delegated `status-indicator`.
 
 ## Constraints
@@ -264,7 +303,7 @@ Reference implementation является доказательством и пр
 
 **Found:** approved UX rules требуют явную причину внимания; Risks/Measures выражают её частично через status/deadline/description, Agent Risks не показывает явно.
 
-**Decision:** сохранить `attention-reason` обязательным semantic slot и не придумывать product copy.
+**Уточнение 2026-12-04:** attention reason нужна в соответствующем decision-oriented сценарии, не обязательна для identification. Не придумывать product copy.
 
 **Classification:** normative with implementation gap.
 
@@ -276,7 +315,7 @@ Reference implementation является доказательством и пр
 
 **Found:** Risks и Measures показывают несколько показателей; Agent Risks — в основном version/stage/date metadata.
 
-**Decision:** 1–3 decision metrics нормативны для decision-oriented entity card; если их нет, UX solution должен определить другой meaningful decision context или признать, что pattern не подходит.
+**Уточнение 2026-12-04:** обычно 1–3 decision metrics или другой meaningful decision context; больше при обосновании. Для identification не требуются.
 
 **Classification:** normative with partial evidence.
 
@@ -332,14 +371,15 @@ Reference implementation является доказательством и пр
 
 ## Acceptance checklist
 
-- [ ] Name и stable user-facing ID однозначно идентифицируют сущность.
-- [ ] Один primary signal понятен без цвета.
-- [ ] Показаны 1–3 подписанных decision metrics или согласованный meaningful decision context.
-- [ ] Attention reason конкретно объясняет, почему объект важен сейчас.
+- [ ] Title и необходимые метаданные однозначно идентифицируют сущность; stable key отделён от видимого ID.
+- [ ] Значимый primary signal, если нужен, понятен без цвета.
+- [ ] В decision-oriented сценарии показаны подписанные показатели или согласованный meaningful decision context.
+- [ ] Когда нужна приоритизация, attention reason конкретна.
 - [ ] Supporting context не вытесняет обязательные slots.
 - [ ] Open intent имеет нативную keyboard/focus semantics и не предписывает surface.
 - [ ] Item actions не создают nested interactive controls.
 - [ ] Mobile сохраняет identity, signal, decision context и reason.
 - [ ] Missing/long/localized content не ломает layout.
 - [ ] Только engineering stages: UI Kit exports проверены; product `FieldView`, geometry и routes не нормированы.
-
+- [ ] Header внутри Primary; скрытая Secondary не резервирует ширину; Additional занимает полную ширину; Footer не обязателен.
+- [ ] Padding независим; тема учтена; Compact Card Group не меняет gap внешнего реестра.
